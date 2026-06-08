@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FER.US</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* ================= BACKGROUND EMOJIS ================= */
+
+        .emoji-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .emoji-bg span {
+            position: absolute;
+            font-size: 100px;
+            opacity: 0.12;
+            animation: floatEmoji linear infinite;
+        }
+
+        .emoji-bg span:nth-child(1){ left:5%; animation-duration:20s; }
+        .emoji-bg span:nth-child(2){ left:15%; animation-duration:24s; }
+        .emoji-bg span:nth-child(3){ left:30%; animation-duration:22s; }
+        .emoji-bg span:nth-child(4){ left:45%; animation-duration:26s; }
+        .emoji-bg span:nth-child(5){ left:60%; animation-duration:23s; }
+        .emoji-bg span:nth-child(6){ left:75%; animation-duration:21s; }
+        .emoji-bg span:nth-child(7){ left:90%; animation-duration:25s; }
+
+        @keyframes floatEmoji {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-10vh) rotate(360deg);
+            }
+        }
+
+        /* ================= NAVBAR ================= */
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 60px;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(10px);
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            color: #00eaff;
+        }
+
+        .nav-links a {
+            color: #00eaff;
+            margin-left: 25px;
+            text-decoration: none;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        /* ================= HERO ================= */
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #00eaff;
+        }
+
+        .hero p {
+            font-size: 18px;
+            max-width: 700px;
+            line-height: 1.6;
+            color: #c9faff;
+        }
+
+        /* ================= BUTTONS ================= */
+
+        .buttons {
+            margin-top: 35px;
+        }
+
+        .btn {
+            padding: 14px 35px;
+            border-radius: 30px;
+            border: none;
+            margin: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-primary,
+        .btn-secondary {
+            background: linear-gradient(90deg,#00ffcc,#00eaff);
+            color: black;
+        }
+
+        .btn-primary:hover,
+        .btn-secondary:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 25px #00eaff;
+        }
+
+        /* ================= FEATURES ================= */
+
+        .features {
+            padding: 80px 20px;
+            text-align: center;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .features h2 {
+            color: #00eaff;
+            margin-bottom: 40px;
+        }
+
+        .feature-box {
+            display: inline-block;
+            width: 250px;
+            margin: 20px;
+            padding: 25px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            transition: 0.3s;
+        }
+
+        .feature-box:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 0 20px rgba(0,255,234,0.4);
+        }
+
+        /* ================= FOOTER ================= */
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+            background: rgba(0,0,0,0.4);
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- BACKGROUND EMOJIS -->
+<div class="emoji-bg">
+    <span>😀</span>
+    <span>😢</span>
+    <span>😡</span>
+    <span>😱</span>
+    <span>😲</span>
+    <span>😐</span>
+    <span>🤢</span>
+</div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="logo">FER.US</div>
+    <div class="nav-links">
+        <a href="#services">Services</a>
+        <a href="#about">About Us</a>
+        <a href="#contact">Contact Details</a>
+    </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <h1>Where Face Speaks, Machine Understands</h1>
+    <p>
+        An AI-powered system that detects human emotions using facial expressions 
+        and recommends music based on mood. Built using Deep Learning, 
+        Computer Vision, HCI principles, and modern UI/UX design.
+    </p>
+
+    <div class="buttons">
+        <button class="btn btn-primary" onclick="location.href='/live_detection'">
+            Start Live Detection
+        </button>
+        <button class="btn btn-secondary" onclick="location.href='/image_detection'">
+            Image Detection
+        </button>
+    </div>
+</div>
+
+<!-- FEATURES -->
+<div class="features">
+    <h2>Project Highlights</h2>
+
+    <div class="feature-box">
+        <h3>AI Powered</h3>
+        <p>Deep Learning CNN model for emotion classification.</p>
+    </div>
+
+    <div class="feature-box">
+        <h3>Real-Time Analysis</h3>
+        <p>Detects emotion instantly through webcam.</p>
+    </div>
+
+    <div class="feature-box">
+        <h3>Emotion-Based Music</h3>
+        <p>Smart music recommendation system based on mood.</p>
+    </div>
+</div>
+
+<div class="features" id="services">
+    <h2>Our Services</h2>
+
+    <div class="feature-box">
+        <h3>Live Emotion Detection</h3>
+        <p>Real-time facial emotion analysis using webcam.</p>
+    </div>
+
+    <div class="feature-box">
+        <h3>Image-Based Emotion Analysis</h3>
+        <p>Upload images to detect emotional state instantly.</p>
+    </div>
+
+    <div class="feature-box">
+        <h3>Emotion-Based Music System</h3>
+        <p>Personalized song recommendations based on mood.</p>
+    </div>
+</div>
+
+<div class="features" id="about">
+    <h2>About Us</h2>
+    <p style="max-width:800px; margin:auto; line-height:1.6; color:#c9faff;">
+        FER.US is an AI-powered emotion recognition platform developed as a final year project.
+        Our goal is to enhance human-computer interaction by enabling systems to understand
+        human emotions and respond intelligently through personalized music recommendations.
+        This system integrates Deep Learning, Computer Vision, and modern UI/UX principles
+        to create an intuitive and interactive experience.
+    </p>
+</div>
+
+<div class="features" id="contact">
+    <h2>Contacts</h2>
+    <p style="color:#c9faff;">
+        📧 Email: skishanjaiswal@gmail.com<br><br>
+        amishwagle9@gmail.com<br><br>
+        lamichhaneayush725@gmail.com<br><br>
+        🎓 Department: Computer Science <br><br>
+        🏫 University: Pokhara University <br><br>
+        📍 Location: Nepal
+    </p>
+</div>
+
+<div class="footer">
+    © 2026 Emotion AI | Final Year Project
+</div>
+
+</body>
+</html>

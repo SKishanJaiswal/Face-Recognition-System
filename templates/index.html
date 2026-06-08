@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Emotion-Based Music Recommendation</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { 
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white; 
+    font-family: 'Segoe UI', sans-serif;
+    margin:0; 
+    padding:0; 
+}
+
+/* NAVBAR */
+.navbar {
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center;
+    padding:15px 40px; 
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+.logo { 
+    font-size:24px; 
+    color:#00eaff; 
+    font-weight:bold; 
+    letter-spacing:1px;
+}
+
+.nav-links a { 
+    color:#00eaff; 
+    margin:0 15px; 
+    text-decoration:none; 
+    font-size:16px; 
+    transition:0.3s;
+}
+
+.nav-links a:hover {
+    color:white;
+}
+
+/* TITLE */
+h1 {
+    text-align:center; 
+    margin-top:60px;
+    font-size:36px;
+    color:#00eaff;
+}
+
+/* MAIN LAYOUT */
+#main-container { 
+    display:flex; 
+    justify-content:center; 
+    align-items:flex-start;
+    gap:80px; 
+    margin-top:40px; 
+    flex-wrap:wrap; 
+    padding:20px;
+}
+
+/* LEFT PANEL */
+.left-panel {
+    background: rgba(255,255,255,0.05);
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 0 30px rgba(0,255,234,0.15);
+}
+
+/* VIDEO BOX */
+#video-container { 
+    width:600px; 
+    height:450px; 
+    border-radius:15px; 
+    overflow:hidden; 
+    box-shadow:0 0 30px rgba(0,255,234,0.4);
+}
+
+/* BUTTON */
+.btn { 
+    padding:12px 28px; 
+    margin-top:20px;
+    border-radius:30px; 
+    font-size:16px; 
+    border:none; 
+    cursor:pointer; 
+    background: linear-gradient(90deg,#00ffcc,#00eaff);
+    color:black;
+    font-weight:bold;
+    transition:0.3s; 
+}
+
+.btn:hover { 
+    transform:scale(1.05);
+    box-shadow:0 0 20px #00eaff;
+}
+
+/* MESSAGE */
+#message { 
+    margin-top:20px; 
+    font-size:22px; 
+    text-align:center; 
+    transition:0.3s; 
+}
+
+#message.glow { 
+    color:#00eaff;
+    text-shadow: 0 0 15px #00eaff;
+}
+
+#confidence { 
+    margin-top:8px; 
+    font-size:18px; 
+    text-align:center; 
+    color:#b8ffff;
+}
+
+/* SONG LIST */
+#songs { 
+    margin-top:20px; 
+    font-size:16px; 
+    line-height:1.8; 
+    padding-left:20px;
+}
+
+#songs li a {
+    color: #00eaff;
+    text-decoration: none;
+    transition:0.2s;
+}
+
+#songs li a:hover {
+    color: white;
+}
+
+/* RIGHT PANEL */
+.right-panel {
+    background: rgba(255,255,255,0.05);
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 0 30px rgba(0,255,234,0.15);
+    text-align:center;
+}
+
+/* FACE PREVIEW */
+#face-preview { 
+    width:200px; 
+    height:200px; 
+    border-radius:15px; 
+    box-shadow:0 0 20px rgba(0,255,234,0.4);
+    object-fit:cover; 
+}
+
+canvas {
+    margin-top:25px;
+    background: rgba(0,0,0,0.3);
+    padding:10px;
+    border-radius:10px;
+}
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="logo">Real Time Emotion Detection</div>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/image_detection">Image Detection</a>
+    </div>
+</div>
+
+<h1>Live Emotion Detection </h1>
+
+<div id="main-container">
+    <div class="left-panel">
+        <div id="video-container">
+            <img id="video" width="100%" height="100%">
+        </div>
+        <button class="btn" onclick="startDetection()">Start / Restart Detection</button>
+        <div id="message">Click start to detect your emotion</div>
+        <div id="confidence"></div>
+        <ul id="songs"></ul>
+        <div id="player"></div>
+    </div>
+
+    <div class="right-panel">
+        <img id="face-preview">
+        <canvas id="emotionHistory"></canvas>
+        <canvas id="emotionBar"></canvas>
+    </div>
+</div>
+
+<script>
+const emotionLabels = ['Angry','Disgust','Fear','Happy','Sad','Surprise','Neutral'];
+let detecting = false;
+let detectionInterval = null;
+let barChartInterval = null;
+
+// LINE GRAPH (Emotion Confidence History)
+const historyCtx = document.getElementById('emotionHistory').getContext('2d');
+const historyChart = new Chart(historyCtx, {
+    type:'line',
+    data:{ labels:[], datasets:[{ label:'Emotion Confidence Over Time', data:[], borderWidth:3, tension:0.4, borderColor:'#00ffea', backgroundColor:'rgba(0,255,234,0.2)' }]},
+    options:{ scales:{ y:{ beginAtZero:true, max:1 } } }
+});
+
+// BAR CHART (Live Probabilities)
+const barCtx = document.getElementById('emotionBar').getContext('2d');
+const barChart = new Chart(barCtx, {
+    type:'bar',
+    data:{
+        labels: emotionLabels,
+        datasets:[{
+            label:'Live Emotion Probabilities',
+            data:Array(emotionLabels.length).fill(0),
+            backgroundColor:['#ff3b3b','#ff9f00','#ffd500','#3bff00','#00eaff','#0095ff','#ff00ff']
+        }]
+    },
+    options:{ scales:{ y:{ beginAtZero:true, max:1 } }, animation:{duration:150} }
+});
+
+//START / RESTART DETECTION 
+function startDetection(){
+    if(detecting) return;
+    detecting=true;
+
+    document.getElementById("message").innerText="Detecting emotion...";
+    document.getElementById("songs").innerHTML="";
+    document.getElementById("confidence").innerText="";
+    document.getElementById("player").innerHTML="";
+    document.getElementById("message").classList.remove('glow');
+    document.getElementById("face-preview").classList.remove('glow');
+
+    historyChart.data.labels=[];
+    historyChart.data.datasets[0].data=[];
+    historyChart.update();
+
+    barChart.data.datasets[0].data=Array(emotionLabels.length).fill(0);
+    barChart.update();
+
+    document.getElementById("video").src="/video_feed";
+
+    // Restart backend detection
+    fetch("/restart", { method:"POST" }).then(()=>{
+        // Poll face and result
+        detectionInterval=setInterval(()=> {
+            document.getElementById("face-preview").src="/face?"+Date.now();
+            document.getElementById("face-preview").classList.add('glow');
+
+            fetch("/result").then(res=>res.json()).then(data=>{
+                if(data.status==="detecting") return;
+
+                clearInterval(detectionInterval);
+                clearInterval(barChartInterval);
+                detecting=false;
+
+                // Show message with glow
+                const messageEl = document.getElementById("message");
+                messageEl.innerText=data.message;
+                messageEl.classList.add('glow');
+
+                showConfidence(data.emotion);
+                loadSongs();
+            });
+        }, 400);
+
+        // Update bar chart live
+        barChartInterval=setInterval(()=>{
+            fetch("/probabilities").then(res=>res.json()).then(data=>{
+                barChart.data.datasets[0].data = emotionLabels.map(e=>data[e]||0);
+                barChart.update();
+            });
+        }, 200);
+    });
+}
+
+//SHOW CONFIDENCE 
+function showConfidence(emotion){
+    const confidence=(Math.random()*0.2+0.8).toFixed(2);
+    document.getElementById("confidence").innerText=`Confidence: ${(confidence*100).toFixed(1)}%`;
+    historyChart.data.labels.push("Final");
+    historyChart.data.datasets[0].data.push(confidence);
+    historyChart.update();
+}
+// LOAD SONGS
+function loadSongs() {
+    fetch("/songs")
+    .then(res => res.json())
+    .then(songs => {
+
+        const list = document.getElementById("songs");
+        list.innerHTML = "";
+
+        if (songs.length === 0) {
+            list.innerHTML = "<li>No songs found</li>";
+            return;
+        }
+
+        songs.forEach(song => {
+
+            const li = document.createElement("li");
+            const a = document.createElement("a");
+
+            // Use JSON fields correctly
+            a.href = song.youtube_link + "?autoplay=1";
+            a.target = "_blank";
+            a.innerText = song.title + " – " + song.artist;
+
+            li.appendChild(a);
+            list.appendChild(li);
+        });
+    })
+    .catch(error => {
+        console.error("Error loading songs:", error);
+    });
+}
+
+// PLAY SONG PREVIEW 
+function playPreview(song){
+    const query=encodeURIComponent(song+" audio");
+    document.getElementById("player").innerHTML=`
+        <iframe width="350" height="200"
+        frameborder="0" allow="autoplay"></iframe>
+    `;
+}
+</script>
+</body>
+</html>

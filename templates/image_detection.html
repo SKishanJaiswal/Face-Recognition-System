@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Detection - Emotion Based Music</title>
+
+    <style>
+       body { 
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white; 
+    font-family: 'Segoe UI', sans-serif;
+    margin:0; 
+    padding:0; 
+}
+
+/* NAVBAR */
+.navbar {
+    display:flex; 
+    justify-content:space-between; 
+    align-items:center;
+    padding:15px 40px; 
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+    border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+.nav-links {
+    display: flex;
+    gap: 20px;  /* space between buttons */
+}
+
+.nav-links a { 
+    color:#00eaff; 
+    text-decoration:none; 
+    font-size:16px; 
+    transition:0.3s;
+    white-space: nowrap; /* prevents text breaking */
+}
+
+.nav-links a:hover {
+    color: white;
+}
+
+.logo { 
+    font-size:24px; 
+    color:#00eaff; 
+    font-weight:bold; 
+    letter-spacing:1px;
+}
+
+/* PAGE TITLE */
+h1 {
+    margin-top: 120px;
+    text-align: center;
+    font-size: 32px;
+    color: #00eaff;
+}
+
+/* MAIN CARD */
+#upload-section {
+    margin: 40px auto;
+    width: 500px;
+    background: rgba(255,255,255,0.05);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 30px rgba(0,255,234,0.15);
+    text-align: center;
+}
+
+/* FILE INPUT */
+input[type="file"] {
+    font-size: 15px;
+    color: #00eaff;
+    margin-bottom: 15px;
+}
+
+/* BUTTON */
+.nav-btn {
+    padding: 10px 25px;
+    border-radius: 25px;
+    border: none;
+    background: linear-gradient(90deg,#00ffcc,#00eaff);
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.nav-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px #00eaff;
+}
+
+/* IMAGE PREVIEW */
+#uploadedImage {
+    max-width: 250px;
+    margin: 25px auto;
+    display: none;
+    border-radius: 12px;
+    box-shadow: 0 0 20px rgba(0,255,234,0.4);
+}
+
+/* RESULT */
+#upload-result {
+    font-size: 20px;
+    margin-top: 20px;
+    transition: 0.3s;
+}
+
+#upload-result.glow {
+    color: #00eaff;
+    text-shadow: 0 0 15px #00eaff;
+}
+
+.song-message {
+    margin-top: 8px;
+    font-size: 16px;
+    color: #b8ffff;
+}
+
+/* ERROR */
+.error-message {
+    color: #ff4d4d;
+    font-weight: bold;
+}
+
+/* SONG LIST */
+#songs {
+    margin-top: 20px;
+    font-size: 16px;
+    line-height: 1.8;
+    text-align: left;
+    display: inline-block;
+}
+
+#songs li a {
+    color: #00eaff;
+    text-decoration: none;
+}
+
+#songs li a:hover {
+    color: white;
+}
+
+/* PLAYER */
+#player {
+    margin-top: 25px;
+}
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">Real Time Emotion Detection</div>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('live_detection') }}">Live Detection</a>
+        </div>
+    </div>
+
+    <h1>Upload Image</h1>
+
+    <div id="upload-section">
+        <input type="file" id="imageInput" accept="image/*">
+        <button class="nav-btn" onclick="uploadImage()">Detect Emotion</button>
+
+        <img id="uploadedImage" alt="Uploaded Image">
+        <div id="upload-result"></div>
+
+        <ul id="songs"></ul>
+        <div id="player"></div>
+    </div>
+
+<script>
+
+function uploadImage() {
+    const input = document.getElementById("imageInput");
+    const resultBox = document.getElementById("upload-result");
+    const img = document.getElementById("uploadedImage");
+    const songsList = document.getElementById("songs");
+    const player = document.getElementById("player");
+
+    if (!input.files || !input.files[0]) {
+        resultBox.innerHTML = `<span class="error-message">Please select an image first!</span>`;
+        return;
+    }
+
+    const file = input.files[0];
+
+    img.src = URL.createObjectURL(file);
+    img.style.display = "block";
+
+    resultBox.innerHTML = "Detecting emotion... ⏳";
+    songsList.innerHTML = "";
+    player.innerHTML = "";
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    fetch("/detect_image", {
+        method: "POST",
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        if (data.emotion) {
+
+            resultBox.innerHTML =
+            `<div>
+                Detected Emotion:
+                <b style="color:#00ffea">${data.emotion}</b>
+            </div>
+            <div class="song-message">
+                You look ${data.emotion}! I have some songs for you 🎵
+            </div>`;
+
+            resultBox.classList.remove("glow");
+            void resultBox.offsetWidth;
+            resultBox.classList.add("glow");
+
+            loadSongs();
+
+        } else if (data.error) {
+
+            resultBox.classList.remove("glow");
+            resultBox.innerHTML =
+                `<div class="error-message">${data.error}</div>`;
+
+            songsList.innerHTML = "";
+            player.innerHTML = "";
+
+        } else {
+
+            resultBox.innerHTML =
+                `<div class="error-message">Something went wrong. Please try again.</div>`;
+        }
+
+    })
+    .catch(err => {
+        resultBox.classList.remove("glow");
+        resultBox.innerHTML =
+            `<div class="error-message">Server error. Please try again later.</div>`;
+        console.error(err);
+    });
+}
+
+function loadSongs() {
+    fetch("/songs")
+    .then(res => res.json())
+    .then(songs => {
+
+        const list = document.getElementById("songs");
+        list.innerHTML = "";
+
+        if (songs.length === 0) {
+            list.innerHTML = "<li>No songs found</li>";
+            return;
+        }
+
+        songs.forEach(song => {
+
+            const li = document.createElement("li");
+            const a = document.createElement("a");
+
+            // Use JSON fields correctly
+            a.href = song.youtube_link + "?autoplay=1";
+            a.target = "_blank";
+            a.innerText = song.title + " – " + song.artist;
+
+            li.appendChild(a);
+            list.appendChild(li);
+        });
+    })
+    .catch(error => {
+        console.error("Error loading songs:", error);
+    });
+}
+function playPreview(song){
+    document.getElementById("player").innerHTML = `
+        <iframe width="350" height="200"
+        frameborder="0" allow="autoplay"></iframe>
+    `;
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin - Song Manager</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f4f4f4; }
+        input, select, button { padding: 8px; margin: 5px; font-size: 14px; }
+        button { cursor: pointer; }
+        table { border-collapse: collapse; margin-top: 20px; width: 100%; background: #fff; }
+        th, td { border: 1px solid #333; padding: 8px; text-align: left; }
+        th { background-color: #555; color: white; }
+        .flash { padding: 10px; margin-bottom: 10px; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .danger { background-color: #f8d7da; color: #721c24; }
+        h1, h2 { color: #333; }
+        .delete-button { background-color: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 3px; }
+        .edit-button { background-color: #4da6ff; color: white; border: none; padding: 5px 10px; border-radius: 3px; }
+        .edit-form { display: none; margin-top: 5px; }
+    </style>
+    <script>
+        function toggleEditForm(id) {
+            const form = document.getElementById('edit-form-' + id);
+            form.style.display = (form.style.display === 'none') ? 'block' : 'none';
+        }
+    </script>
+</head>
+<body>
+    <h1>Admin - Song Manager</h1>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Add Song Form -->
+    <h2>Add New Song</h2>
+    <form method="POST">
+        <input type="hidden" name="add_song" value="1">
+        <input type="text" name="title" placeholder="Song Title" required>
+        <input type="text" name="artist" placeholder="Artist" required>
+        <select name="emotion" required>
+            <option value="">Select Emotion</option>
+            <option value="Happy">Happy</option>
+            <option value="Sad">Sad</option>
+            <option value="Angry">Angry</option>
+            <option value="Fear">Fear</option>
+            <option value="Surprise">Surprise</option>
+            <option value="Neutral">Neutral</option>
+        </select>
+        <input type="text" name="youtube_link" placeholder="YouTube Link" required>
+        <button type="submit">Add Song</button>
+    </form>
+
+    <!-- Songs Table -->
+    <h2>All Songs in Database</h2>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Artist</th>
+            <th>Emotion</th>
+            <th>YouTube Link</th>
+            <th>Actions</th>
+        </tr>
+        {% for song in songs %}
+        <tr>
+            <td>{{ song[0] }}</td>
+            <td>{{ song[1] }}</td>
+            <td>{{ song[2] }}</td>
+            <td>{{ song[3] }}</td>
+            <td><a href="{{ song[4] }}" target="_blank">Link</a></td>
+            <td>
+                <!-- Delete Button -->
+                <form method="POST" style="display:inline;">
+                    <input type="hidden" name="delete_song" value="{{ song[0] }}">
+                    <button type="submit" class="delete-button">Delete</button>
+                </form>
+                <!-- Edit Button -->
+                <button type="button" class="edit-button" onclick="toggleEditForm({{ song[0] }})">Edit</button>
+
+                <!-- Edit Form -->
+                <form method="POST" id="edit-form-{{ song[0] }}" class="edit-form">
+                    <input type="hidden" name="edit_song" value="{{ song[0] }}">
+                    <input type="text" name="edit_title" value="{{ song[1] }}" required>
+                    <input type="text" name="edit_artist" value="{{ song[2] }}" required>
+                    <select name="edit_emotion" required>
+                        <option value="Happy" {% if song[3]=='Happy' %}selected{% endif %}>Happy</option>
+                        <option value="Sad" {% if song[3]=='Sad' %}selected{% endif %}>Sad</option>
+                        <option value="Angry" {% if song[3]=='Angry' %}selected{% endif %}>Angry</option>
+                        <option value="Fear" {% if song[3]=='Fear' %}selected{% endif %}>Fear</option>
+                        <option value="Surprise" {% if song[3]=='Surprise' %}selected{% endif %}>Surprise</option>
+                        <option value="Neutral" {% if song[3]=='Neutral' %}selected{% endif %}>Neutral</option>
+                    </select>
+                    <input type="text" name="edit_youtube_link" value="{{ song[4] }}" required>
+                    <button type="submit">Save</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
